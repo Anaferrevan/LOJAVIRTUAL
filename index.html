@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>La Maison Élégante — Loja Virtual</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f5f3;
+      --card:#ffffff;
+      --muted:#8a8a8a;
+      --accent:#1f2937; /* deep slate */
+      --gold:#c9a24b;
+      --glass: rgba(255,255,255,0.6);
+      --radius:16px;
+      --shadow: 0 6px 18px rgba(31,41,55,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;line-height:1.4;background:linear-gradient(180deg,var(--bg),#fff);color:var(--accent);
+      -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+      padding:32px;
+    }
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1200px;margin:0 auto 28px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:14px;
+    }
+    .logo{
+      width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#edd8a6);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:22px;color:#111;box-shadow:var(--shadow)
+    }
+    h1{font-family:'Playfair Display',serif;margin:0;font-size:20px}
+    .nav-actions{display:flex;align-items:center;gap:12px}
+    .search{
+      position:relative;display:flex;align-items:center;background:var(--card);padding:8px;border-radius:12px;box-shadow:var(--shadow);
+    }
+    .search input{border:0;outline:none;padding:6px 8px;width:240px}
+    .filter{background:transparent;border:0;padding:8px 12px;border-radius:10px;cursor:pointer}
+    .cart{background:var(--card);padding:8px 12px;border-radius:12px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);cursor:pointer}
+    .cart .count{background:var(--gold);color:#111;padding:4px 8px;border-radius:999px;font-weight:600}
+
+    main{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 320px;gap:28px}
+
+    /* left: products */
+    .controls{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .chips{display:flex;gap:10px;flex-wrap:wrap}
+    .chip{background:var(--card);padding:8px 12px;border-radius:999px;cursor:pointer;box-shadow:var(--shadow);font-weight:600}
+    .chip.active{outline:2px solid var(--gold)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+    .card{background:var(--card);border-radius:14px;padding:12px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .22s ease}
+    .card:hover{transform:translateY(-6px)}
+    .img-wrap{height:260px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.02))}
+    .img-wrap img{width:100%;height:100%;object-fit:cover}
+    .prod-title{font-weight:600;margin:8px 0 4px;font-size:15px}
+    .prod-desc{font-size:13px;color:var(--muted);margin:0 0 10px}
+    .price-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .price{font-weight:700;font-size:16px}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:10px;border:0;cursor:pointer}
+    .outline{background:transparent;border:1px solid rgba(0,0,0,0.06);color:var(--accent)}
+
+    .badge{position:absolute;left:12px;top:12px;background:var(--gold);padding:6px 10px;border-radius:999px;font-weight:700}
+
+    /* right: cart & highlights */
+    aside{position:sticky;top:32px;height:fit-content}
+    .panel{background:linear-gradient(180deg,var(--glass),rgba(255,255,255,0.85));padding:16px;border-radius:12px;box-shadow:var(--shadow)}
+    .panel h3{margin:0 0 8px;font-family:'Playfair Display',serif}
+    .cart-list{max-height:340px;overflow:auto;margin:8px 0}
+    .cart-item{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(0,0,0,0.04)}
+    .cart-item img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+    .cart-item .meta{flex:1}
+    .cart-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700}
+
+    /* modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal.open{display:flex}
+    .modal-card{background:var(--card);border-radius:14px;max-width:980px;width:100%;display:grid;grid-template-columns:1fr 360px;gap:16px;padding:18px}
+    .modal-card img{width:100%;height:420px;object-fit:cover;border-radius:10px}
+    .modal-info{padding:8px 6px}
+    .qty{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .qty button{padding:6px 8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent;cursor:pointer}
+
+    /* responsive */
+    @media(max-width:980px){main{grid-template-columns:1fr} aside{position:relative;order:2}}
+    @media(max-width:540px){.img-wrap{height:200px}.modal-card{grid-template-columns:1fr}}
+
+    /* small touches */
+    footer{max-width:1200px;margin:36px auto 0;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">LM</div>
+      <div>
+        <h1>La Maison Élégante</h1>
+        <div style="font-size:12px;color:var(--muted)">Moda atemporal — Peças seletas</div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <div class="search" role="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:.6"><path d="M21 21l-4.35-4.35" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></circle></svg>
+        <input id="searchInput" placeholder="Buscar peças, cores, modelos..." aria-label="Buscar produtos">
+      </div>
+
+      <button class="filter" id="openFilters" title="Filtrar">Filtros</button>
+
+      <div class="cart" id="cartBtn" aria-live="polite">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="opacity:.7"><path d="M6 6h15l-1.5 9h-12z" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="10" cy="20" r="1" fill="#111"></circle><circle cx="18" cy="20" r="1" fill="#111"></circle></svg>
+        <div class="count" id="cartCount">0</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="controls">
+        <div class="chips" id="categoryChips">
+          <button class="chip active" data-cat="all">Todas</button>
+          <button class="chip" data-cat="feminino">Feminino</button>
+          <button class="chip" data-cat="masculino">Masculino</button>
+          <button class="chip" data-cat="acessorios">Acessórios</button>
+          <button class="chip" data-cat="vestidos">Vestidos</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+          <select id="sort" class="outline">
+            <option value="featured">Em destaque</option>
+            <option value="price-asc">Preço: menor</option>
+            <option value="price-desc">Preço: maior</option>
+          </select>
+          <button class="outline" id="clearBtn">Limpar</button>
+        </div>
+      </div>
+
+      <div class="grid" id="productGrid">
+        <!-- produtos serão injetados por JS -->
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h3>Carrinho</h3>
+        <div style="font-size:13px;color:var(--muted)">Seus itens selecionados</div>
+        <div class="cart-list" id="cartList">
+          <div style="padding:18px 0;color:var(--muted)">Carrinho vazio</div>
+        </div>
+        <div class="cart-total">
+          <div>Total</div>
+          <div id="cartTotal">R$ 0,00</div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" id="checkoutBtn">Finalizar compra</button>
+          <button class="outline" id="emptyBtn">Esvaziar</button>
+        </div>
+      </div>
+
+      <div style="height:18px"></div>
+
+      <div class="panel">
+        <h3>Destaques</h3>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px">Seleção curada para ocasiões especiais</div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <img src="https://thumbs.dreamstime.com/b/senhora-evening-dress-mulher-elegante-no-vestido-longo-cauda-da-forma-108740814.jpg" alt="destaque" style="width:120px;height:120px;object-fit:cover;border-radius:10px">
+          <div>
+            <div style="font-weight:700">Vestido Evening</div>
+            <div style="color:var(--muted);font-size:13px">Modelo exclusivo</div>
+            <div style="margin-top:6px;font-weight:700;color:var(--gold)">R$ 899,00</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- modal -->
+  <div class="modal" id="modal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div>
+        <img id="modalImg" src="" alt="Imagem do produto">
+      </div>
+      <div class="modal-info">
+        <h2 id="modalTitle">Título</h2>
+        <div id="modalCat" style="color:var(--muted);font-size:13px">Categoria</div>
+        <div id="modalDesc" style="margin-top:10px;color:var(--muted)">Descrição do produto</div>
+        <div style="margin-top:12px" class="price">R$ <span id="modalPrice">0,00</span></div>
+        <div class="qty">
+          <div style="font-size:13px;color:var(--muted)">Quantidade</div>
+          <div style="margin-left:8px;display:flex;align-items:center">
+            <button id="decQty">-</button>
+            <input id="qtyInput" value="1" style="width:44px;text-align:center;border:1px solid rgba(0,0,0,0.06);padding:6px;border-radius:8px;margin:0 6px">
+            <button id="incQty">+</button>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn" id="addToCartModal">Adicionar ao carrinho</button>
+          <button class="outline" id="closeModal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © La Maison Élégante — Coleção 2025 • Design minimalista e experiência premium
+  </footer>
+
+  <script>
+    // Produtos (20 peças) — array de objetos
+    const products = [
+      {id:1,title:'Casaco de Lã Camel',price:199.00,cat:'feminino',img:'https://media.istockphoto.com/id/518348162/pt/foto/l%C3%A3-casaco.jpg?s=170667a&w=0&k=20&c=JKREo_3kIgC24MSgW4sQu_yCUPXV2SB7RY7ZTs9hB1I=',desc:'Casaco atemporal em lã premium, corte reto.'},
+      {id:2,title:'Blazer Clean Preto',price:259.00,cat:'feminino',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJ_2EQFAJhgysDeaJn0Tztos6lp4v25KPO2w&s',desc:'Blazer com modelagem ajustada, perfeito para ocasiões formais.'},
+      {id:3,title:'Vestido Evening',price:899.00,cat:'vestidos',img:'https://thumbs.dreamstime.com/b/senhora-evening-dress-mulher-elegante-no-vestido-longo-cauda-da-forma-108740814.jpg',desc:'Vestido longo com caimento fluído e detalhes sofisticados.'},
+      {id:4,title:'Camisa Seda Off-White',price:259.00,cat:'feminino',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8Qx4VUGP7meIFG5FrQUL86rW8IVWTCJZaEw&s',desc:'Camisa leve em seda natural.'},
+      {id:5,title:'Calça Alfaiataria Cinza',price:339.00,cat:'feminino',img:'https://images.elle.com.br/2023/08/GettyImages-1536151702-768x1152.jpg',desc:'Calça de corte impecável para looks executivos.'},
+      {id:6,title:'Trench Coat Bege',price:799.00,cat:'masculino',img:'https://png.pngtree.com/png-clipart/20241001/original/pngtree-beige-classic-trench-coat-clipart-illustration-png-image_16153160.png',desc:'Classic trench com interior forrado.'},
+      {id:7,title:'Suéter Cashmere Azul',price:499.00,cat:'masculino',img:'https://shop2gether.fbitsstatic.net/img/p/sueter-masculino-gola-alta-com-meio-ziper-blend-de-la-e-cashmere-azul-246091/709539-2.jpg?w=1225&h=1633&v=202504111812',desc:'Suéter macio de cashmere, toque luxuoso.'},
+      {id:8,title:'Camisa Oxford Marfim',price:189.00,cat:'masculino',img:'https://shop2gether.fbitsstatic.net/img/p/camisa-manga-comprida-em-seda-marfim-179391/454796.jpg?w=1225&h=1633&v=no-value',desc:'Camisa versátil para o dia a dia.'},
+      {id:9,title:'Calça Chino Marrom',price:229.00,cat:'masculino',img:'https://cdn.awsli.com.br/600x450/287/287385/produto/225354863/2032249_calca-big-chino-e522a0020_z2_638101572407435014-3xkk24qtr2.jpg',desc:'Chino com corte slim e tecido resistente.'},
+      {id:10,title:'Relógio Minimal',price:1299.00,cat:'acessorios',img:'https://milanominimal.com/cdn/shop/files/phantom_black_sem_fundo_1080x.png?v=1727271284',desc:'Relógio com pulseira em couro legítimo.'},
+      {id:11,title:'Bolsa Clutch Dourada',price:549.00,cat:'acessorios',img:'https://constance.vtexassets.com/arquivos/ids/2307921/Clutch-Dourada-Alca-Corrente_1.jpg?v=638609080885570000',desc:'Clutch elegante para eventos.'},
+      {id:12,title:'Cinto de Couro Preto',price:149.00,cat:'acessorios',img:'https://images.tcdn.com.br/img/img_prod/798641/cinto_de_couro_masculino_jacomo_napa_preto_c_002_sob_encomenda_2329_1_c7867cf9931741496a9c15c6d24f6fd7.jpg',desc:'Cinto com fivela discreta e sofisticada.'},
+      {id:13,title:'Saia Midi Plissada',price:239.00,cat:'feminino',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKxOy742XSkiVrj82ssyT91hGS7oMK6G8d8S4mh-LrEFhs5TR_x1yKcHI9VUQ9HZOF6FU&usqp=CAU',desc:'Saia com movimento e caimento leve.'},
+      {id:14,title:'Top Cropped Renda',price:129.00,cat:'feminino',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStOKoRuQAmYPIEnYJOiycuErzO4EcBtixPbw&s',desc:'Top delicado com acabamento em renda.'},
+      {id:15,title:'Blazer Slim Masculino',price:399.00,cat:'masculino',img:'https://mrmaximus.com.br/cdn/shop/files/FreteGratisParaTodooBrasil.ParcelasQueCabemNoSeuBolsoEmAte12XNoCartao.Blazers_Camisas_Camisetas_Calcas_TernoseMais_18.png?v=1699988763&width=2048',desc:'Blazer corte slim, ideal para eventos.'},
+      {id:16,title:'Sapato Oxford Marrom',price:459.00,cat:'masculino',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9WJAhKfYJgOZj_-xTHe-5nxqcp--0RVxN9Q&s',desc:'Couro premium com costura manual.'},
+      {id:17,title:'Brinco Pérola Clássico',price:199.00,cat:'acessorios',img:'https://images.tcdn.com.br/img/img_prod/675354/brinco_botao_classico_perola_semijoia_banho_ouro_3059_1_5468fc2903542853215bb7f6fc60b76a.jpeg',desc:'Par de brincos com pérolas naturais.'},
+      {id:18,title:'Lenço de Seda',price:119.00,cat:'acessorios',img:'https://m.media-amazon.com/images/I/41ksIgqmBwL._SY1000_.jpg',desc:'Lenço estampado para compor looks.'},
+      {id:19,title:'Macacão Chic',price:699.00,cat:'vestidos',img:'https://uniquechic.com.br/media/catalog/product/cache/1/image/2000x2588/9df78eab33525d08d6e5fb8d27136e95/2/8/2843058-5.jpg',desc:'Macacão elegante com corte contemporâneo.'},
+      {id:20,title:'Jaqueta de Couro',price:1299.00,cat:'masculino',img:'https://couropremium.com/cdn/shop/files/preto_f28c403d-8fa6-4ccd-96ad-a0e0c51753c6.png?v=1712082501',desc:'Jaqueta em couro legítimo, atemporal.'}
+    ];
+
+    // util
+    const formatBRL = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+    // render
+    const grid = document.getElementById('productGrid');
+    function renderProducts(list){
+      grid.innerHTML='';
+      list.forEach(p=>{
+        const el = document.createElement('article');
+        el.className='card';
+        el.innerHTML = `
+          ${p.price>800?'<div class="badge">Premium</div>':''}
+          <div class="img-wrap"><img src="${p.img}" alt="${p.title}"></div>
+          <div style="padding-top:8px">
+            <div class="prod-title">${p.title}</div>
+            <div class="prod-desc">${p.desc}</div>
+            <div class="price-row">
+              <div class="price">${formatBRL(p.price)}</div>
+              <div style="display:flex;gap:8px">
+                <button class="outline" data-view="${p.id}">Ver</button>
+                <button class="btn" data-add="${p.id}">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(el);
+      })
+      attachListeners();
+    }
+
+    // initial
+    let filtered = [...products];
+    renderProducts(filtered);
+
+    // category chips
+    document.getElementById('categoryChips').addEventListener('click', e=>{
+      const btn = e.target.closest('.chip'); if(!btn) return;
+      document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.dataset.cat;
+      if(cat==='all') filtered = [...products];
+      else filtered = products.filter(p=>p.cat===cat);
+      applySearchAndSort();
+    })
+
+    // search
+    document.getElementById('searchInput').addEventListener('input', e=>{
+      applySearchAndSort();
+    })
+
+    // sort
+    document.getElementById('sort').addEventListener('change', e=>applySearchAndSort());
+
+    // clear
+    document.getElementById('clearBtn').addEventListener('click',()=>{
+      document.getElementById('searchInput').value='';
+      document.querySelector('.chip[data-cat="all"]').click();
+      document.getElementById('sort').value='featured';
+      renderProducts(products);
+    })
+
+    function applySearchAndSort(){
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let list = filtered.filter(p=> (p.title+p.desc).toLowerCase().includes(q));
+      const s = document.getElementById('sort').value;
+      if(s==='price-asc') list.sort((a,b)=>a.price-b.price);
+      if(s==='price-desc') list.sort((a,b)=>b.price-a.price);
+      renderProducts(list);
+    }
+
+    // product interactions
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalCat = document.getElementById('modalCat');
+    const qtyInput = document.getElementById('qtyInput');
+
+    function attachListeners(){
+      document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick = e=>{
+        const id = +e.target.dataset.view; openModal(id);
+      })
+      document.querySelectorAll('[data-add]').forEach(btn=>btn.onclick = e=>{
+        const id = +e.target.dataset.add; addToCart(id,1);
+      })
+    }
+
+    function openModal(id){
+      const p = products.find(x=>x.id===id);
+      modalImg.src = p.img;
+      modalTitle.textContent = p.title;
+      modalDesc.textContent = p.desc;
+      modalPrice.textContent = p.price.toFixed(2);
+      modalCat.textContent = p.cat;
+      qtyInput.value = 1;
+      modal.classList.add('open');
+    }
+    document.getElementById('closeModal').addEventListener('click', ()=> modal.classList.remove('open'));
+    modal.addEventListener('click', e=>{ if(e.target===modal) modal.classList.remove('open') });
+
+    document.getElementById('incQty').addEventListener('click', ()=> qtyInput.value = Math.max(1,+qtyInput.value+1));
+    document.getElementById('decQty').addEventListener('click', ()=> qtyInput.value = Math.max(1,+qtyInput.value-1));
+
+    document.getElementById('addToCartModal').addEventListener('click', ()=>{
+      const title = modalTitle.textContent;
+      const p = products.find(x=>x.title===title);
+      addToCart(p.id, +qtyInput.value);
+      modal.classList.remove('open');
+    })
+
+    // cart logic (localStorage)
+    let cart = JSON.parse(localStorage.getItem('lm_cart')||'{}');
+    function saveCart(){ localStorage.setItem('lm_cart', JSON.stringify(cart)); renderCart(); }
+
+    function addToCart(id,qty=1){
+      cart[id] = (cart[id]||0) + qty;
+      saveCart();
+      animateCartBtn();
+    }
+
+    function removeFromCart(id){ delete cart[id]; saveCart(); }
+
+    function changeQty(id,qty){ if(qty<=0) removeFromCart(id); else { cart[id]=qty; saveCart(); } }
+
+    function renderCart(){
+      const listEl = document.getElementById('cartList');
+      const ids = Object.keys(cart).map(x=>+x);
+      if(ids.length===0){ listEl.innerHTML = '<div style="padding:18px 0;color:var(--muted)">Carrinho vazio</div>'; document.getElementById('cartCount').textContent=0; document.getElementById('cartTotal').textContent = formatBRL(0); return; }
+      listEl.innerHTML=''; let total=0; ids.forEach(id=>{
+        const p = products.find(x=>x.id===id);
+        const q = cart[id]; total += p.price*q;
+        const it = document.createElement('div'); it.className='cart-item';
+        it.innerHTML = `
+          <img src="${p.img}" alt="${p.title}">
+          <div class="meta">
+            <div style="font-weight:700">${p.title}</div>
+            <div style="font-size:13px;color:var(--muted)">${formatBRL(p.price)} x ${q}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <div style="font-weight:700">${formatBRL(p.price*q)}</div>
+            <div style="display:flex;gap:6px">
+              <button class="outline" data-dec="${p.id}">-</button>
+              <button class="outline" data-inc="${p.id}">+</button>
+              <button class="outline" data-rem="${p.id}">Rem</button>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(it);
+      })
+      document.getElementById('cartCount').textContent = ids.reduce((s,i)=>s+cart[i],0);
+      document.getElementById('cartTotal').textContent = formatBRL(total);
+
+      // attach
+      listEl.querySelectorAll('[data-rem]').forEach(b=>b.onclick = e=>{ removeFromCart(+e.target.dataset.rem); });
+      listEl.querySelectorAll('[data-dec]').forEach(b=>b.onclick = e=>{ const id=+e.target.dataset.dec; changeQty(id, Math.max(0, cart[id]-1)); });
+      listEl.querySelectorAll('[data-inc]').forEach(b=>b.onclick = e=>{ const id=+e.target.dataset.inc; changeQty(id, cart[id]+1); });
+    }
+
+    document.getElementById('emptyBtn').addEventListener('click', ()=>{ cart = {}; saveCart(); });
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      if(Object.keys(cart).length===0){ alert('Seu carrinho está vazio.'); return; }
+      // simulação de checkout
+      alert('Obrigado! Simulação de checkout concluída.');
+      cart={}; saveCart();
+    })
+
+    // cart buttons from product list
+    document.getElementById('cartBtn').addEventListener('click', ()=>{
+      document.querySelector('aside').scrollIntoView({behavior:'smooth'});
+    })
+
+    function animateCartBtn(){ const el = document.getElementById('cartBtn'); el.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:240}); }
+
+    // wire delegated add buttons
+    document.addEventListener('click', e=>{
+      if(e.target.matches('[data-add]')){
+        const id = +e.target.dataset.add; addToCart(id,1);
+      }
+    })
+
+    // attach initial
+    attachListeners(); renderCart();
+
+    // keyboard accessibility: Enter on card -> open modal
+    grid.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){
+        const card = e.target.closest('.card');
+        if(!card) return; const btn = card.querySelector('[data-view]'); if(btn) btn.click();
+      }
+    })
+
+    // small analytics: track viewed products (in-memory)
+    const viewed = new Set();
+    document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click', e=>viewed.add(+e.target.dataset.view)));
+
+    // progressive enhancement: lazy load images
+    if('loading' in HTMLImageElement.prototype){ document.querySelectorAll('img').forEach(img=>img.loading='lazy'); }
+
+  </script>
+</body>
+</html>
